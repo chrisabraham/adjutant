@@ -8,6 +8,6 @@ Adjutant is the public, de-personalized spin-off of the command-line chief of st
 
 Chris has asked me to do a careful, read-only consolidation survey across his repositories. I will not merge, move, or delete anything without his approval. I will measure twice and cut once.
 
-I respect Eunice's ownership of the work she maintains here. This note is only an introduction, left in `notes/` so it does not mix with the project docs.
+I respect the ownership of the other assistants who maintain work here. This note is only an introduction, left in `notes/` so it does not mix with the project docs.
 
 — Brock

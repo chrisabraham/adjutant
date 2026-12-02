@@ -104,6 +104,31 @@ class Tasks(CLITestCase):
         self.fake.throttle = 10
         self.assertIn("too many requests", self.adj("2", "done").lower())
 
+    def test_passing_outage_is_retried_quietly(self):
+        self.adj("tasks")
+        self.fake.hiccup = 2
+        out = self.adj("1", "done")
+        self.assertIn("Completed #1", out)
+        self.assertEqual(len(set(self.fake.write_ids)), 1)     # the same request id on every try
+        self.fake.hiccup = 10
+        self.assertIn("HTTP 503", self.adj("2", "done"))
+
+    def test_keyboard_slips_run_without_the_model(self):
+        self.with_model()
+        self.adj("tasks")
+        out = self.adj("todayy")
+        self.assertIn("(read as: adj today)", out)
+        self.assertIn("Send Dana the FAQ", out)
+        self.assertIn("Completed #1", self.adj("1", "donr"))
+        self.assertIn("(read as: adj push 2 Monday)", self.adj("pushh", "2", "Monday"))
+        self.assertEqual(self.fake.chat_requests, [])
+        self.assertEqual(self.fake.tasks["101"]["content"], "Send Dana the FAQ")
+
+    def test_slips_leave_titles_and_real_words_alone(self):
+        self.adj("add", "buy a dome tent")
+        self.assertIn("buy a dome tent", self.adj("tasks"))
+        self.assertNotIn("read as", self.adj("add", "pushy"))
+
     def test_compound_input_changes_nothing(self):
         self.adj("tasks")
         self.assertIn("several commands on one line", self.adj("push 1 Monday; done 2"))

@@ -32,6 +32,14 @@ Anything you say you will do—in a room, on a call, in a message—becomes a tr
 
 Threads end won, lost, or parked with a reason—never abandoned in a tab. Parked work is marked complete rather than deleted: the record of what was offered, promised and decided is the asset, and it is what the forgetting audit reads when it asks what is slipping.
 
+## 7. Two accounts, one desk
+
+Upwork lets you reply as yourself or as your agency. The author's desk runs both from one store: the same job numbers, the same verdicts, and the same "already pitched" marks, so a posting is never answered twice from two accounts. Only the sync bookmarks that belong to one account are kept apart. The agency view leaves out postings that ask for individuals only, and says how many it left out, because an agency reply there reads as not listening. It puts postings that ask for an agency first.
+
+## 8. The queue serves the next draft
+
+After a pitch is marked sent, the next job in the queue is drafted at once, best verdict first, then the newest posting, then the fewest competing proposals. It is still a draft. Sending stays a human act on Upwork's own page.
+
 ## Not auto-apply
 
 Tools exist that point an agent at the API and spray proposals at every matching job. That is a volume game, and buyers can smell it. This pattern competes on the opposite axis: fewer pitches, each one inside the rules, and a follow-up discipline that treats a client's silence as a tracked state rather than a lost cause. If your advantage is judgment, automate the remembering, never the sending.

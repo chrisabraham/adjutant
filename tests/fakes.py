@@ -50,6 +50,7 @@ class FakeServices:
         self.chat_requests = []
         self.writes = []
         self.throttle = 0            # answer this many Todoist writes with 429 "too many requests" first
+        self.hiccup = 0              # answer this many Todoist requests with 503 "unavailable" first
         self.write_ids = []          # X-Request-Id of every Todoist write attempt, throttled or not
 
     def task(self, content, due=None, priority=1, project="p1"):
@@ -68,9 +69,11 @@ def make_handler(fake):
         def log_message(self, *args):
             pass
 
-        def _send(self, payload, code=200):
+        def _send(self, payload, code=200, headers=None):
             body = json.dumps(payload).encode() if payload is not None else b""
             self.send_response(code)
+            for name, value in (headers or {}).items():
+                self.send_header(name, value)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -80,8 +83,18 @@ def make_handler(fake):
             length = int(self.headers.get("Content-Length") or 0)
             return json.loads(self.rfile.read(length) or b"{}") if length else {}
 
+        def _hiccup(self):
+            """True (and a 503 sent) while fake.hiccup counts down: Todoist's own passing failure."""
+            if fake.hiccup:
+                fake.hiccup -= 1
+                self._send({"error": "Service Unavailable"}, 503, {"Retry-After": "0"})
+                return True
+            return False
+
         def do_GET(self):
             path = urlparse(self.path).path
+            if self._hiccup():
+                return
             if path == "/tasks":
                 return self._send({"results": fake.active(), "next_cursor": None})
             if path == "/projects":
@@ -106,6 +119,8 @@ def make_handler(fake):
                     "stop_reason": "end_turn", "stop_sequence": None,
                     "usage": {"input_tokens": 1000, "output_tokens": 200}})
             fake.write_ids.append(self.headers.get("X-Request-Id"))
+            if self._hiccup():
+                return
             if fake.throttle:
                 fake.throttle -= 1
                 return self._send({"error": "Too many requests", "error_extra": {"retry_after": 0}}, 429)

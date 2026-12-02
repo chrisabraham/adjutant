@@ -2,6 +2,39 @@
 
 What went wrong in daily use of the private original, and the rule each mistake produced. Newest first.
 
+**A typo shouldn't cost a model call.**
+The user typed "sentr", "nexy" and "triagew" in one evening. Each matched no command, so each went to the model, which guessed the right command, printed it, and waited for him to type it again. That's a paid round trip to fix one key. The fix is free: when a short line's command word is off by its last letter, and that letter sits on a key touching the right one, read it as the command and say so ("read as: …"). Real words one key away from a command, like "send" next to "sent", are listed and never touched, so a slip can't turn into a different action. *Rule: correct keyboard slips in code before anything reaches the model, only in the command word, only by one neighbouring key, and always say what you read.* `router.fix_slips` does this.
+
+**Remove the step the user always types next.**
+After marking a proposal sent, the tool showed the next job's verdict, and the user typed the same command every time to draft it. He asked for the step to go. Now the next draft appears on its own, and a saved draft is reused so nothing is paid for twice. Drafting stays a draft: nothing leaves without his yes. *Rule: when the user's next command is predictable and reversible, run it for them. Never extend that to anything that sends.*
+
+**A list to read and a queue to work sort differently.**
+The daily list is sorted newest first, by the fresh donuts rule below. The work queue ("next") came out of the database within each verdict tier, oldest first, so the newest strong posting waited behind week-old ones. Now the queue sorts by tier, then newest posting, then fewest competing replies. Both rules hold. The list is for seeing everything as it arrives; the queue is for deciding what to do next, and there the verdict has earned its place. *Rule: decide the order of every list on purpose, in code, with a test. Database order is an accident.*
+
+**Every backend gets the same answer format.**
+The original can answer with either of two model providers. One of them had never been sent the answer format (the JSON schema), so it improvised: verdicts arrived unreadable and were saved as "no verdict", and a list of flags came back as one string, which the code then printed one letter per line. The prompt was blamed first. *Rule: when you add a second provider, send it everything the first one gets, and test both. When an answer looks malformed, check which provider wrote it before rewriting the prompt. A string is also a list in Python: check the type where the answer enters.*
+
+**A name nobody resolved fails quietly.**
+An outside service returned its tool names with a prefix, and the code resolved only the names on a fixed list. One tool missing from that list failed with a generic "server returned an error" for over a week, and its empty result was cached as if it were the answer. Everything downstream ran on a blank profile. *Rule: an unknown name raises, naming what's missing. Never cache an empty result as a value; an error is "not fetched".*
+
+**One install, thin launchers everywhere else.**
+The user works from two laptops and a server. The service behind the original issues a new sign-in key on every renewal and cancels the old one, so two installs would keep signing each other out, and two databases would split the numbering and the "already done" marks. The laptops run a ten-line launcher that opens a session on the server. *Rule: one copy holds the state and the keys. Everywhere else, launch that copy.*
+
+**A second identity shares the memory.**
+The original added a second persona: the same tool, speaking for the user's agency account instead of his own. It uses the same database, the same numbers and the same "already pitched" marks, so it can never answer the same posting twice from two accounts. Only the sync bookmarks that belong to one account carry a suffix. It also filters out postings that ask for individuals only, because an agency reply there reads as not listening. *Rule: a new identity is a flag on one store. Split only what belongs to an account, and list those keys in one place.*
+
+**Boilerplate goes once, where it was asked for.**
+A paragraph about how fixed fees work was added to every screening answer, and sometimes twice to the letter. Each copy was accurate, and the client read it five times. *Rule: attach standing text only where the question is about it, and check the final text for repeats in code.*
+
+**A spending cap is a smoke alarm.**
+The model account now refills itself below a floor, has a monthly ceiling, and emails an alert before the ceiling. Hitting the ceiling stops nothing: a refusal from the main provider sends the call to the backup and says so. The user's view: if it reaches the cap, it's working hard. The alert's job is to make him read the cost ledger and tell real work from a loop. *Rule: a cap should never break the tool. Pair it with an alert and a ledger that shows which job spent the money.*
+
+**Back up what the helpers remember.**
+Several AI assistants work on the user's machines, and each keeps notes, memories and transcripts outside any repository. The nightly backup carried the repositories and missed all of that. It now carries the assistants' memory and the private notes too, and still leaves out credentials, caches and mirrors that can be fetched again. *Rule: back up everything you couldn't rebuild from somewhere else, including the helpers' memory. Leave out what can be fetched again and anything that is a secret.*
+
+**Many cooks need breadcrumbs.**
+At least four assistants push to the original's repository, often the same day. Each one starts cold. The ones that did well read a dated handoff (what was asked, in the user's words; what changed; where things live; the traps; what's open; how to check) and found comments at the traps themselves, with the date and the incident. The ones that did badly rebuilt something from a stale copy. *Rule: after real work, leave a dated handoff and a changelog line, and put the why next to the code that would surprise the next reader. Fetch before you start and again before you push.*
+
 **Fresh donuts.**
 The author's word for the newest postings is "fresh donuts". It comes from a night in Northern Virginia in the 1990s, when his friend Jean Amendolia drove him to a Krispy Kreme just as a new batch came off the line and the neon "Hot Now" sign switched on. He doesn't see pictures in his mind's eye, so what he kept is the story: the drive, the company, and being there when the light came on. Thanks, Jean. The phrase stuck: years later he was writing it for clients as SEO doctrine ("[Like I keep on saying, Google only wants hot donuts](https://biznology.com/2018/03/online-reputation-management-orm-dont-forget-google-when-youre-in-crisis-mode/)", March 2018). The private original applies that doctrine to his own work. On a job marketplace, the first credible reply often wins, so the private original's batch triage exists to show him the light as it comes on. For weeks it didn't: the list was grouped by verdict, so a posting from ten minutes ago sat below a strong one from yesterday, and the newest work was buried. He asked for fresh donuts for months before the order changed. *Rule: when freshness is the point, sort by freshness alone. The verdict is a label on each item, never its place in line. Show the age to the minute while it's under an hour.*
 

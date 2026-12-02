@@ -24,6 +24,7 @@ The fifty things you say every day are regular expressions, checked before any m
 Three details matter more than they look:
 - **Accept the short form.** People cut commands down: `push 12 Monday`, `done12`, `12 13 done`. If the short form falls through to the model, it costs money, takes seconds, and needs a "yes". The fix is a regex, not a prompt.
 - **Misfires get help, not the model.** A short line shaped like a command (`move push 12 Monday`) that matches nothing gets "that isn't a command" and the right forms. It never goes to the model, which would cheerfully guess.
+- **Slips are read, not guessed.** `todayy`, `12 donr` and `pushh 12 Monday` are one neighbouring key off a command. `router.fix_slips` corrects only the command word, only its last letter, prints `(read as: adj today)`, and never touches real words one key away. A slip that reaches the model costs a paid round trip to print back the command you meant.
 - **Compound input is refused.** `push 12 Monday; done 13` stops with nothing changed, so a date parser never reads "Monday; done 13" as a date.
 
 `tests/phrases.tsv` records how you actually talk to it, and each line says where it must land. When something you typed went to the model and shouldn't have, add the line first, then fix the router.

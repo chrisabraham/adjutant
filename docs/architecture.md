@@ -4,6 +4,7 @@
 adj <words>  ──►  cli.main  ──►  router.handle
                                     │
         compound input? ── refuse   │
+        keyboard slip? ── fix the command word, say "(read as: …)"
         "yes"? ── run the waiting offer (each command back through handle)
                                     │
         reads   (today, overdue, history…)   ── ledger.sync, then ledger queries

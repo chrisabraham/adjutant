@@ -29,6 +29,48 @@ RUNNABLE = re.compile(rf"^(?:add |remind me to |{VERBS} |reopen |{NUMS} {DONE}$|
                       r"today$|overdue$|tasks$|what am i forgetting$)", re.I)
 GLUED = [(r"^(done|reopen|push|move)#?(\d+)\b", r"\1 \2"), (r"^#?(\d+)(done)$", r"\1 \2")]
 
+# Keyboard slips (lesson: "A typo shouldn't cost a model call"). In the original, "sentr", "nexy" and "triagew"
+# went to the model, which guessed the command, printed it, and made the user type it again. A slip here is only
+# a last letter that is wrong or extra, on a key touching the right one, in a short line. Real words that sit one
+# key away from a command ("dome", "tasked", "pushy") are never touched; nothing is guessed beyond the last letter.
+SLIP_WORDS = ["today", "overdue", "tasks", "done", "push", "move", "reopen", "history", "models", "spend",
+              "snooze", "help"]
+NEVER_SLIP = {"dome", "dine", "doner", "pushy", "mover", "moves", "tasked", "helps", "spent", "hello"}
+QWERTY = ["1234567890-", "qwertyuiop[", "asdfghjkl;'", "zxcvbnm,./"]
+KEY = {ch: (row, col) for row, keys in enumerate(QWERTY) for col, ch in enumerate(keys)}
+
+
+def _near(a, b):
+    """True when keys a and b touch on a QWERTY keyboard (or are the same key)."""
+    if a not in KEY or b not in KEY:
+        return False
+    (r1, c1), (r2, c2) = KEY[a], KEY[b]
+    return abs(r1 - r2) <= 1 and abs(c1 - c2) <= 1
+
+
+def fix_slip(word):
+    """'todayy' -> 'today', 'donr' -> 'done': the last letter wrong or extra, on a neighbouring key."""
+    w = word.lower()
+    if w in SLIP_WORDS or w in NEVER_SLIP or len(w) < 4:
+        return word
+    for target in SLIP_WORDS:
+        if len(w) == len(target) and w[:-1] == target[:-1] and _near(w[-1], target[-1]):
+            return target
+        if len(w) == len(target) + 1 and w[:-1] == target and _near(w[-1], target[-1]):
+            return target
+    return word
+
+
+def fix_slips(text):
+    """Only the command word is fixed: the first word, or the last one after task numbers ("12 donr").
+    Lines over four words or ending in "?" are left alone, so a task title or a question is never rewritten."""
+    words = text.split()
+    if not words or len(words) > 4 or text.endswith("?"):
+        return text
+    at = len(words) - 1 if re.fullmatch(NUMS, " ".join(words[:-1])) else 0
+    words[at] = fix_slip(words[at])
+    return " ".join(words)
+
 HELP = """Tasks (Todoist):   adj today · adj overdue · adj tasks · adj add call Sam Friday p1
                    adj 12 done · adj 12 13 done · adj push 12 Monday · adj push 12 14 next Friday
                    adj reopen 12 · adj history of 12 · adj what did I finish this week
@@ -286,6 +328,10 @@ def handle(connection, raw):
     text = raw.rstrip(".!")
     for wrong, right in GLUED:
         text = re.sub(wrong, right, text, flags=re.I)
+    fixed = fix_slips(text)
+    if fixed != text:
+        say(f"(read as: adj {fixed})")
+        text = fixed   # raw keeps what was typed, for the task history
     low = text.lower()
 
     agreed = re.fullmatch(r"(?:yes|y|yep|do it|ok|okay|go ahead)(?: ((?:\d+[ ,]*(?:and )?)+))?", low)

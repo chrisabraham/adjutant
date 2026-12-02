@@ -32,6 +32,8 @@ def configured():
 
 
 RATE_RETRIES = 3        # Todoist's "too many requests": wait what it asks, then try again, this many times
+HICCUP_CODES = (502, 503, 504)   # Todoist's own passing failures: a short wait and a retry, like a rate limit
+HICCUP_WAIT_SECONDS = 3       # or less, if the reply's Retry-After asks for less
 MAX_WAIT_SECONDS = 60   # a longer requested wait is reported instead of slept through
 
 
@@ -72,6 +74,12 @@ def _request(method, path, params=None, body=None):
             if error.code in (401, 403):
                 raise TodoistError(f"Todoist refused the token (HTTP {error.code}).") from None
             detail = error.read().decode("utf-8", errors="replace")[:300]
+            # Lesson "Ask the service how fast", second half: a bad gateway or "unavailable" is the service's own
+            # hiccup, not our mistake. In the original, one ended a command the user then simply retyped.
+            if error.code in HICCUP_CODES and attempt < RATE_RETRIES:
+                asked = error.headers.get("Retry-After") if error.headers else None
+                time.sleep(min(float(asked), HICCUP_WAIT_SECONDS) if (asked or "").isdigit() else HICCUP_WAIT_SECONDS)
+                continue
             if error.code == 429:
                 wait = _retry_after(error, detail)
                 if attempt < RATE_RETRIES and wait <= MAX_WAIT_SECONDS:

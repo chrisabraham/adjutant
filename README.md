@@ -1,12 +1,19 @@
 # Adjutant
 
+[![ci](https://github.com/chrisabraham/adjutant/actions/workflows/ci.yml/badge.svg)](https://github.com/chrisabraham/adjutant/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![standard library only](https://img.shields.io/badge/dependencies-standard%20library-2e7d32)
+[![MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+
 A command-line chief of staff. You talk to it in plain English; it keeps your task list honest, writes down what you decide and promise, tells you what's slipping, and opens and closes your day.
 
 ![Adjutant: a terminal in an officer's cap, a clipboard of numbered tasks, and a key kept outside the box](adjutant-doodle.svg)
 
 ```
 $ adj good morning
-$ adj push 12 Monday
+$ adj pushh 12 Monday
+(read as: adj push 12 Monday)
+Moved #12 to Mon Dec 7 (2026-12-07): Send Dana the FAQ
 $ adj I owe Dana the revised FAQ tomorrow
 Noted m4 (promise): I owe Dana the revised FAQ tomorrow
 Add it to Todoist too? Say yes and I'll run: adj add I owe Dana the revised FAQ tomorrow
@@ -19,7 +26,7 @@ $ adj what am I forgetting
 
 ## What it is
 
-Adjutant is the public, de-personalized spin-off of **Blackbox**, a private command-line secretary its author has used every day since September 2026. It's the same engine and the same patterns, with no names, clients, data, prompts or server details. It's MIT-licensed, about 1,500 lines of standard-library Python, and covered by 42 tests that run the real command against fake services.
+Adjutant is the public, de-personalized spin-off of **Blackbox**, a private command-line secretary its author has used every day since September 2026. It's the same engine and the same patterns, with no names, clients, data, prompts or server details. It's MIT-licensed, about 1,600 lines of standard-library Python, and covered by 45 tests that run the real command against fake services.
 
 What it does:
 
@@ -115,11 +122,23 @@ Each is a short module you can read in one sitting. [docs/patterns.md](docs/patt
 9. **An encrypted nightly backup with a tested restore:** `tools/backup.sh`
 10. **Secrets and data that cannot reach git:** `.gitignore`, `adj init`, `tools/release_check.py`
 
+## Lessons from daily use
+
+The patterns came from mistakes. [docs/lessons.md](docs/lessons.md) keeps thirty-three of them, newest first, each a short story from the private original and the rule it produced. A few:
+
+- **A typo shouldn't cost a model call.** Correct keyboard slips in code, only in the command word, and always say what you read.
+- **A model that suggests must never act.** Suggestions become an offer; only reversible local commands can be offered.
+- **A refusal shaped like an answer is still a refusal.** Recognise error-shaped replies where they enter the program, and never send an empty input to a model.
+- **Scrubbing a personal tool leaks.** Publish a clean rewrite, and gate every release on a check against a private denylist.
+
 ## When
 
 - **2026-09-30:** Blackbox's first commit. It grows one feature at a time, from daily use.
 - **2026-10-18:** Adjutant is announced. Blackbox is being scrubbed for a public release.
 - **2026-10-24:** first release, 0.1.0. Adjutant is a clean rewrite of the engine, not the private repo with names removed. Scrubbing a working personal tool leaks; writing it fresh doesn't. Every release passes `tools/release_check.py` against a private denylist kept outside the repo.
+
+- **2026-11-09 to 2026-11-16:** fourteen lessons from daily use come across, with the code fixes that apply here (plain out-of-credit errors, paced Todoist retries).
+- **2026-12-02:** eleven more lessons, keyboard-slip correction, and retries for Todoist's passing outages.
 
 See [CHANGELOG.md](CHANGELOG.md).
 
